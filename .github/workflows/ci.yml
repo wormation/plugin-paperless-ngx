@@ -1,0 +1,15 @@
+name: Check Wormation plugin
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: wormation/plugin-release-action@c9bbf7ccee915704e2f0767dfba102d304c473ff # v1.4.0

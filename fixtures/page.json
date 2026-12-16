@@ -1,0 +1,5 @@
+{
+  "count": 3,
+  "next": "https://paperless.example.com/api/documents/?page=2",
+  "results": [{"id": 42, "tags": [2, 4]}, {"id": 3, "content": "OCR text"}]
+}
