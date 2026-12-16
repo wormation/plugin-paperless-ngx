@@ -1,5 +1,5 @@
 id = "paperless-ngx"
-version = "0.1.0"
+version = "0.1.1"
 kinds = ["paperless-ngx.api"]
 hosts = []
 hosts_from_credentials = true

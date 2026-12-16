@@ -15,7 +15,8 @@ and document fields. Empty pages return no items. The node does not follow `next
 ## Connect
 
 Install the `.wormation-plugin` as a tenant package, approve the credential types
-you need and activate it. Add **Paperless-ngx** and select a saved connection.
+you need and activate it. Choose **Integrations → Paperless-ngx** in the node
+palette and select a saved connection.
 Use a public HTTPS origin such as `https://paperless.example.com`, without `/api`
 or a subdirectory. Wormation blocks private network destinations for tenant packages.
 The host applies credentials only at the selected origin. Use **Test connection**
@@ -55,7 +56,7 @@ cargo install wasm-tools --locked
 sh build.sh
 python3 check.py
 wormation-server plugin pack --manifest manifest.toml --component plugin.wasm \
-  --output paperless-ngx-0.1.0.wormation-plugin
+  --output paperless-ngx-0.1.1.wormation-plugin
 ```
 
 `cargo test --locked` tests request construction and response handling with fixtures.

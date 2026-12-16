@@ -9,7 +9,7 @@ impl guest::exports::wormation::node::node::Guest for Paperless {
         vec![Descriptor {
             kind: "paperless-ngx.api".into(),
             display_name: "Paperless-ngx".into(),
-            category: "Documents".into(),
+            category: "Integrations".into(),
             description: "Get, list or search Paperless-ngx documents.".into(),
             icon: "plugin:paperless".into(),
             inputs: vec!["main".into()],
