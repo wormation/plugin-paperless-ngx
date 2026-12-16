@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as directory:
             ({"operation": "get", "documentId": -1}, "documentId must be a positive integer"),
             ({"operation": "search", "query": " "}, "Search Query is required"),
             ({"operation": "getMany", "page": 0}, "page must be a positive integer"),
-            ({"credential": {"origin": "https://paperless.example.com"}}, "Paperless-ngx request failed"),
+            ({"credential": {"origin": "https://paperless.example.com"}}, "Wormation denied the destination"),
         ]:
             config.write_text(json.dumps(settings))
             result = subprocess.run([*cli, "test", artifact, "--items", items, "--config", config],

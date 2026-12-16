@@ -1,5 +1,18 @@
 use super::*;
 
+#[test]
+fn transport_errors_explain_network_policy_without_leaking_queries() {
+    let NodeError::Execution(message) = request_error("plugin HTTP request failed") else {
+        panic!()
+    };
+    assert!(message.contains("private LAN addresses are blocked"));
+    let NodeError::Execution(message) = request_error("failed: /api/documents/?query=confidential")
+    else {
+        panic!()
+    };
+    assert!(!message.contains("confidential"));
+}
+
 fn configured(mut config: Value) -> Value {
     config["credential"] = json!({"origin":"https://paperless.example.com"});
     config

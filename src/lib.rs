@@ -37,17 +37,32 @@ impl guest::exports::wormation::node::node::Guest for Paperless {
     fn execute(_: String, ctx: Context) -> Result<NodeResult, NodeError> {
         let config = guest::parse_config(&ctx)?;
         let (request, shape) = request(&config)?;
-        let response = host::http_fetch(&request).map_err(|_| {
-            NodeError::Execution(
-                "Paperless-ngx request failed. Check the URL and host permissions.".into(),
-            )
-        })?;
+        let response = host::http_fetch(&request).map_err(|error| request_error(&error))?;
         let items = documents(shape, response.status, &response.body)?;
         Ok(NodeResult::Output(vec![PortItems {
             port: "main".into(),
             items: items.to_string(),
         }]))
     }
+}
+
+fn request_error(error: &str) -> NodeError {
+    // The host collapses DNS, TLS and connection failures into one error.
+    // Never echo arbitrary transport errors, which may contain the search URL.
+    let detail = match error {
+        "plugin HTTP request failed" => {
+            "Check DNS and TLS from the worker. Wormation tenant plugins require a public HTTPS destination; private LAN addresses are blocked."
+        }
+        "plugin HTTP target is not allowed" => {
+            "Wormation denied the destination. Check the selected credential and its approved origin."
+        }
+        "plugin HTTP response exceeds 2 MiB" | "redacted plugin HTTP response exceeds 2 MiB" => {
+            "Response exceeds Wormation's 2 MiB limit. For lists or searches, reduce Page Size."
+        }
+        "plugin HTTP deadline exceeded" => "Wormation timed out waiting for the server.",
+        _ => "Check the connection and worker logs.",
+    };
+    NodeError::Execution(format!("Paperless-ngx request failed. {detail}"))
 }
 
 enum Shape {
