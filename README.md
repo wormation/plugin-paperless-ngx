@@ -16,8 +16,8 @@ details (`full_perms=true`). This is off by default and does not grant extra acc
 
 ## Connect
 
-Version 1.0.0 requires a Wormation server and workers supporting `auth.prefix`
-for plugin header credentials. Wormation v0.34.0 and earlier require plugin v0.2.0.
+Version 1.0.0 requires **Wormation v0.36.0 or later** on the server and all
+workers for `auth.prefix`. For Core v0.28.0–v0.35.0 use plugin v0.2.0.
 Install the `.wormation-plugin` as a tenant package, approve the credential types
 you need and activate it. Choose **Integrations → Paperless-ngx** in the node
 palette and select a saved connection.
@@ -43,7 +43,7 @@ prevents authenticated access.
 ## Build and test
 
 Use Rust with `wasm32-unknown-unknown`, `wasm-tools`, Python 3 and a
-`wormation-server` CLI supporting plugin header prefixes.
+`wormation-server` CLI v0.36.0 or later.
 Set `WORMATION_SERVER` to the CLI path if it isn't on `PATH`.
 
 ```sh
