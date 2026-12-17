@@ -11,10 +11,12 @@ Each execution makes one GET request, regardless of the number of input items.
 
 IDs, page numbers and page sizes must be positive integers. Results retain API order
 and document fields. Empty pages return no items. The node does not follow `next`.
+Enable **Full Permissions** on any operation to request user and group permission
+details (`full_perms=true`). This is off by default and does not grant extra access.
 
 ## Connect
 
-Install the `.wormation-plugin` as a tenant package, approve the credential types
+On Wormation v0.28.0 or later, install the `.wormation-plugin` as a tenant package, approve the credential types
 you need and activate it. Choose **Integrations → Paperless-ngx** in the node
 palette and select a saved connection.
 Use a public HTTPS origin such as `https://paperless.example.com`, without `/api`
@@ -22,22 +24,14 @@ or a subdirectory. Wormation blocks private network destinations for tenant pack
 The host applies credentials only at the selected origin. Use **Test connection**
 to check `GET /api/documents/` with an account that can view documents.
 
-- **Basic:** Enter your Paperless username and password for a direct connection.
-- **API token (proxy required):** Enter a trusted proxy's origin and the raw token
-  from **My Profile**. Wormation's plugin header strategy only accepts `X-` names;
-  its Bearer strategy cannot send Paperless's `Token` scheme. The proxy must
-  translate `X-Paperless-Token` and remove it before forwarding. For example, in
-  an Nginx HTTPS virtual host dedicated to this connection:
+- **API token:** Enter `Token <your-api-token>` including `Token` and one space.
+  Get the token from **My Profile** in Paperless-ngx. The worker sends this secret
+  verbatim as the `Authorization` header. Omit the header name.
+- **Basic:** Enter your Paperless username and password.
 
-```nginx
-location /api/documents/ {
-    proxy_set_header Authorization "Token $http_x_paperless_token";
-    proxy_set_header X-Paperless-Token "";
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto https;
-    proxy_pass http://paperless:8000;
-}
-```
+Upgrading from 0.1.x? Add the new node version to your draft. Replace any proxy
+credential with a new API token credential pointing directly at Paperless-ngx.
+Test the connection and save the draft before retiring the old version.
 
 In the editor, switch between operations and verify that only relevant settings
 appear. Save and reopen the node, list a page, get a returned ID, then search for
@@ -47,7 +41,7 @@ prevents authenticated access.
 ## Build and test
 
 Use Rust with `wasm32-unknown-unknown`, `wasm-tools`, Python 3 and a
-`wormation-server` CLI supporting multiple credential bindings (e.g. v0.23.0).
+`wormation-server` CLI supporting Authorization headers (v0.28.0+).
 Set `WORMATION_SERVER` to the CLI path if it isn't on `PATH`.
 
 ```sh
@@ -56,7 +50,7 @@ cargo install wasm-tools --locked
 sh build.sh
 python3 check.py
 wormation-server plugin pack --manifest manifest.toml --component plugin.wasm \
-  --output paperless-ngx-0.1.1.wormation-plugin
+  --output paperless-ngx-0.2.0.wormation-plugin
 ```
 
 `cargo test --locked` tests request construction and response handling with fixtures.

@@ -14,6 +14,10 @@ with tempfile.TemporaryDirectory() as directory:
                     "--component", "plugin.wasm", "--output", bundle], check=True)
     manifest = json.loads(bundle.read_text())["manifest"]
     assert manifest["icons"]["paperless"].startswith("<svg")
+    credentials = {entry["id"]: entry for entry in manifest["credential_types"]}
+    assert credentials["token"]["auth"] == {"kind": "header", "name": "Authorization", "value": "token"}
+    assert credentials["token"]["fields"][0]["secret"]
+    assert credentials["basic"]["auth"]["kind"] == "basic"
     items = root / "items.json"
     items.write_text('[{"id":1},{"id":2}]')
     config = root / "config.json"
@@ -23,6 +27,7 @@ with tempfile.TemporaryDirectory() as directory:
             ({"operation": "get", "documentId": -1}, "documentId must be a positive integer"),
             ({"operation": "search", "query": " "}, "Search Query is required"),
             ({"operation": "getMany", "page": 0}, "page must be a positive integer"),
+            ({"fullPermissions": "false"}, "Full Permissions must be a boolean"),
             ({"credential": {"origin": "https://paperless.example.com"}}, "Wormation denied the destination"),
         ]:
             config.write_text(json.dumps(settings))

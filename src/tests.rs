@@ -19,6 +19,34 @@ fn configured(mut config: Value) -> Value {
 }
 
 #[test]
+fn full_permissions_works_with_and_without_existing_parameters() {
+    for (mut config, expected) in [
+        (
+            json!({"operation":"get","documentId":42}),
+            "42/?full_perms=true",
+        ),
+        (
+            json!({"operation":"getMany"}),
+            "?page=1&page_size=25&full_perms=true",
+        ),
+        (
+            json!({"operation":"search","query":"a&b"}),
+            "?page=1&page_size=25&query=a%26b&full_perms=true",
+        ),
+    ] {
+        config["fullPermissions"] = json!(true);
+        let (req, _) = request(&configured(config.clone())).unwrap();
+        assert_eq!(
+            req.url,
+            format!("https://paperless.example.com/api/documents/{expected}")
+        );
+        config["fullPermissions"] = json!(false);
+        let (req, _) = request(&configured(config)).unwrap();
+        assert!(!req.url.contains("full_perms"));
+    }
+}
+
+#[test]
 fn default_list_flattens_one_page_in_order() {
     let (req, shape) = request(&configured(json!({}))).unwrap();
     assert_eq!(

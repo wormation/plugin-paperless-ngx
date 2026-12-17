@@ -25,7 +25,8 @@ impl guest::exports::wormation::node::node::Guest for Paperless {
                 {"name":"query","label":"Search Query","type":"string","placeholder":"title:invoice",
                  "showIf":{"operation":["search"]}},
                 {"name":"page","label":"Page","type":"number","default":1,"showIf":{"operation":["getMany","search"]}},
-                {"name":"pageSize","label":"Page Size","type":"number","default":25,"showIf":{"operation":["getMany","search"]}}
+                {"name":"pageSize","label":"Page Size","type":"number","default":25,"showIf":{"operation":["getMany","search"]}},
+                {"name":"fullPermissions","label":"Full Permissions","type":"boolean","default":false}
             ]}).to_string(),
         }]
     }
@@ -89,7 +90,7 @@ fn request(config: &Value) -> Result<(HttpRequest, Shape), NodeError> {
         None | Some(Value::Null) => "getMany",
         Some(v) => v.as_str().unwrap_or_default(),
     };
-    let (suffix, shape) = match operation {
+    let (mut suffix, shape) = match operation {
         "get" => (
             format!("{}/", positive(config, "documentId", None)?),
             Shape::Single,
@@ -111,6 +112,18 @@ fn request(config: &Value) -> Result<(HttpRequest, Shape), NodeError> {
         }
         _ => return Err(NodeError::Config("Unknown document operation".into())),
     };
+    match config.get("fullPermissions") {
+        None | Some(Value::Null | Value::Bool(false)) => {}
+        Some(Value::Bool(true)) => {
+            suffix.push(if suffix.contains('?') { '&' } else { '?' });
+            suffix.push_str("full_perms=true");
+        }
+        _ => {
+            return Err(NodeError::Config(
+                "Full Permissions must be a boolean".into(),
+            ));
+        }
+    }
     // The host provides the normalized origin and applies auth only there.
     let origin = config["credential"]["origin"]
         .as_str()

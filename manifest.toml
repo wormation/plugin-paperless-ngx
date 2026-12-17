@@ -1,5 +1,5 @@
 id = "paperless-ngx"
-version = "0.1.1"
+version = "0.2.0"
 kinds = ["paperless-ngx.api"]
 hosts = []
 hosts_from_credentials = true
@@ -21,15 +21,15 @@ fields = [
 auth = { kind = "basic", username = "username", password = "password" }
 
 [[credential_types]]
-id = "token_proxy"
-label = "Paperless-ngx API token (proxy required)"
+id = "token"
+label = "Paperless-ngx API token"
 expose = true
 test_path = "/api/documents/"
-service_url = { label = "Proxy URL", placeholder = "https://paperless-proxy.example.com", description = "Requires a proxy that converts X-Paperless-Token to Authorization: Token." }
+service_url = { label = "Paperless-ngx URL", placeholder = "https://paperless.example.com", description = "Public HTTPS origin without /api." }
 fields = [
-  { name = "token", label = "API token", secret = true, description = "Paste the raw Paperless-ngx token without the Token prefix." }
+  { name = "token", label = "API token (include Token prefix)", secret = true, description = "Enter Token followed by a space and your Paperless-ngx API token from My Profile." }
 ]
-auth = { kind = "header", name = "X-Paperless-Token", value = "token" }
+auth = { kind = "header", name = "Authorization", value = "token" }
 
 [[credential_bindings]]
 type = "basic"
@@ -37,6 +37,6 @@ kinds = ["paperless-ngx.api"]
 required = true
 
 [[credential_bindings]]
-type = "token_proxy"
+type = "token"
 kinds = ["paperless-ngx.api"]
 required = true
