@@ -16,21 +16,23 @@ details (`full_perms=true`). This is off by default and does not grant extra acc
 
 ## Connect
 
-On Wormation v0.28.0 or later, install the `.wormation-plugin` as a tenant package, approve the credential types
+Version 1.0.0 requires a Wormation server and workers supporting `auth.prefix`
+for plugin header credentials. Wormation v0.34.0 and earlier require plugin v0.2.0.
+Install the `.wormation-plugin` as a tenant package, approve the credential types
 you need and activate it. Choose **Integrations → Paperless-ngx** in the node
 palette and select a saved connection.
-Use a public HTTPS origin such as `https://paperless.example.com`, without `/api`
-or a subdirectory. Wormation blocks private network destinations for tenant packages.
+Use an HTTPS origin such as `https://paperless.example.com`, without `/api`
+or a subdirectory. For private addresses, check the tenant allowlist in
+**Admin settings → Network access** and the worker's TLS trust.
 The host applies credentials only at the selected origin. Use **Test connection**
 to check `GET /api/documents/` with an account that can view documents.
 
-- **API token:** Enter `Token <your-api-token>` including `Token` and one space.
-  Get the token from **My Profile** in Paperless-ngx. The worker sends this secret
-  verbatim as the `Authorization` header. Omit the header name.
+- **API token (recommended):** Paste only the token from **My Profile** in
+  Paperless-ngx. The worker adds `Token ` automatically to the Authorization header.
 - **Basic:** Enter your Paperless username and password.
 
-Upgrading from 0.1.x? Add the new node version to your draft. Replace any proxy
-credential with a new API token credential pointing directly at Paperless-ngx.
+Upgrading from 0.x? Add the new node version to your draft. Create a new token
+credential pointing directly at Paperless-ngx. Omit the `Token ` prefix used in 0.2.0.
 Test the connection and save the draft before retiring the old version.
 
 In the editor, switch between operations and verify that only relevant settings
@@ -41,7 +43,7 @@ prevents authenticated access.
 ## Build and test
 
 Use Rust with `wasm32-unknown-unknown`, `wasm-tools`, Python 3 and a
-`wormation-server` CLI supporting Authorization headers (v0.28.0+).
+`wormation-server` CLI supporting plugin header prefixes.
 Set `WORMATION_SERVER` to the CLI path if it isn't on `PATH`.
 
 ```sh
@@ -50,7 +52,7 @@ cargo install wasm-tools --locked
 sh build.sh
 python3 check.py
 wormation-server plugin pack --manifest manifest.toml --component plugin.wasm \
-  --output paperless-ngx-0.2.0.wormation-plugin
+  --output paperless-ngx-1.0.0.wormation-plugin
 ```
 
 `cargo test --locked` tests request construction and response handling with fixtures.

@@ -5,7 +5,7 @@ fn transport_errors_explain_network_policy_without_leaking_queries() {
     let NodeError::Execution(message) = request_error("plugin HTTP request failed") else {
         panic!()
     };
-    assert!(message.contains("private LAN addresses are blocked"));
+    assert!(message.contains("Network access"));
     let NodeError::Execution(message) = request_error("failed: /api/documents/?query=confidential")
     else {
         panic!()

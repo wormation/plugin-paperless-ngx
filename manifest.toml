@@ -1,5 +1,5 @@
 id = "paperless-ngx"
-version = "0.2.0"
+version = "1.0.0"
 kinds = ["paperless-ngx.api"]
 hosts = []
 hosts_from_credentials = true
@@ -9,34 +9,34 @@ icon = "plugin:paperless"
 paperless = "assets/paperless.svg"
 
 [[credential_types]]
+id = "token"
+label = "Paperless-ngx API token (recommended)"
+expose = true
+test_path = "/api/documents/"
+service_url = { label = "Paperless-ngx URL", placeholder = "https://paperless.example.com", description = "Enter the HTTPS address without /api." }
+fields = [
+  { name = "token", label = "API token", secret = true, description = "Copy the token from My Profile in Paperless-ngx. Paste only the token, without the word Token." }
+]
+auth = { kind = "header", name = "Authorization", prefix = "Token ", value = "token" }
+
+[[credential_types]]
 id = "basic"
 label = "Paperless-ngx API (Basic)"
 expose = true
 test_path = "/api/documents/"
-service_url = { label = "Paperless-ngx URL", placeholder = "https://paperless.example.com", description = "Public HTTPS origin without /api." }
+service_url = { label = "Paperless-ngx URL", placeholder = "https://paperless.example.com", description = "Enter the HTTPS address without /api." }
 fields = [
   { name = "username", label = "Username", secret = false },
   { name = "password", label = "Password", secret = true }
 ]
 auth = { kind = "basic", username = "username", password = "password" }
 
-[[credential_types]]
-id = "token"
-label = "Paperless-ngx API token"
-expose = true
-test_path = "/api/documents/"
-service_url = { label = "Paperless-ngx URL", placeholder = "https://paperless.example.com", description = "Public HTTPS origin without /api." }
-fields = [
-  { name = "token", label = "API token (include Token prefix)", secret = true, description = "Enter Token followed by a space and your Paperless-ngx API token from My Profile." }
-]
-auth = { kind = "header", name = "Authorization", value = "token" }
-
 [[credential_bindings]]
-type = "basic"
+type = "token"
 kinds = ["paperless-ngx.api"]
 required = true
 
 [[credential_bindings]]
-type = "token"
+type = "basic"
 kinds = ["paperless-ngx.api"]
 required = true

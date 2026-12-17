@@ -15,7 +15,9 @@ with tempfile.TemporaryDirectory() as directory:
     manifest = json.loads(bundle.read_text())["manifest"]
     assert manifest["icons"]["paperless"].startswith("<svg")
     credentials = {entry["id"]: entry for entry in manifest["credential_types"]}
-    assert credentials["token"]["auth"] == {"kind": "header", "name": "Authorization", "value": "token"}
+    assert credentials["token"]["auth"] == {
+        "kind": "header", "name": "Authorization", "prefix": "Token ", "value": "token"
+    }
     assert credentials["token"]["fields"][0]["secret"]
     assert credentials["basic"]["auth"]["kind"] == "basic"
     items = root / "items.json"

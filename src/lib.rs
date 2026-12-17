@@ -52,7 +52,7 @@ fn request_error(error: &str) -> NodeError {
     // Never echo arbitrary transport errors, which may contain the search URL.
     let detail = match error {
         "plugin HTTP request failed" => {
-            "Check DNS and TLS from the worker. Wormation tenant plugins require a public HTTPS destination; private LAN addresses are blocked."
+            "Check DNS and TLS from the worker. For a private address, check the tenant allowlist under Admin settings → Network access."
         }
         "plugin HTTP target is not allowed" => {
             "Wormation denied the destination. Check the selected credential and its approved origin."
