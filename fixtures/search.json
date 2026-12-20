@@ -1,0 +1,8 @@
+{
+  "count": 3,
+  "next": "https://other.example.com/api/documents/?page=2",
+  "results": [
+    {"id": 42, "tags": [2, 4], "content": "OCR text", "__search_hit__": {"rank": 0}},
+    {"id": 3, "tags": [], "__search_hit__": {"rank": 1}}
+  ]
+}

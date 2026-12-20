@@ -27,8 +27,10 @@ with tempfile.TemporaryDirectory() as directory:
         for settings, expected in [
             ({}, "Select a Paperless-ngx HTTPS credential"),
             ({"operation": "get", "documentId": -1}, "documentId must be a positive integer"),
+            ({"operation": "get"}, "documentId must be a positive integer"),
             ({"operation": "search", "query": " "}, "Search Query is required"),
             ({"operation": "getMany", "page": 0}, "page must be a positive integer"),
+            ({"operation": "getMany", "pageSize": 0}, "pageSize must be a positive integer"),
             ({"fullPermissions": "false"}, "Full Permissions must be a boolean"),
             ({"credential": {"origin": "https://paperless.example.com"}}, "Wormation denied the destination"),
         ]:

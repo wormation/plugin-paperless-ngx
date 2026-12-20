@@ -85,7 +85,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "paperless-ngx"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde_json",
  "urlencoding",
@@ -316,9 +316,9 @@ dependencies = [
 
 [[package]]
 name = "wormation-plugin-sdk"
-version = "0.1.1"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b773d0798253f7c795252b3101d6a9e908c7e6717ad4bd0f6889afc60a35d903"
+checksum = "16a265bbbc198864d4d14c8097acc1b6c9a802fa9a9af5c16725e19b359d6061"
 dependencies = [
  "serde_json",
  "wit-bindgen",

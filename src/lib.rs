@@ -1,4 +1,4 @@
-use guest::wormation::node::host::{self, HttpRequest};
+use guest::wormation::node::host::{self, HttpRequest, HttpResponse};
 use serde_json::{Value, json};
 use wormation_plugin_sdk::guest::{self, Context, Descriptor, NodeError, NodeResult, PortItems};
 
@@ -36,15 +36,22 @@ impl guest::exports::wormation::node::node::Guest for Paperless {
     }
 
     fn execute(_: String, ctx: Context) -> Result<NodeResult, NodeError> {
-        let config = guest::parse_config(&ctx)?;
-        let (request, shape) = request(&config)?;
-        let response = host::http_fetch(&request).map_err(|error| request_error(&error))?;
-        let items = documents(shape, response.status, &response.body)?;
-        Ok(NodeResult::Output(vec![PortItems {
-            port: "main".into(),
-            items: items.to_string(),
-        }]))
+        execute_with(&ctx, host::http_fetch)
     }
+}
+
+fn execute_with(
+    ctx: &Context,
+    fetch: impl FnOnce(&HttpRequest) -> Result<HttpResponse, String>,
+) -> Result<NodeResult, NodeError> {
+    let config = guest::parse_config(ctx)?;
+    let (request, shape) = request(&config)?;
+    let response = fetch(&request).map_err(|error| request_error(&error))?;
+    let items = documents(shape, response.status, &response.body)?;
+    Ok(NodeResult::Output(vec![PortItems {
+        port: "main".into(),
+        items: items.to_string(),
+    }]))
 }
 
 fn request_error(error: &str) -> NodeError {

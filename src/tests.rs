@@ -19,6 +19,50 @@ fn configured(mut config: Value) -> Value {
 }
 
 #[test]
+fn several_inputs_make_one_get_and_emit_only_ordered_search_hits() {
+    let expected = json!([
+        {"id":42,"tags":[2,4],"content":"OCR text","__search_hit__":{"rank":0}},
+        {"id":3,"tags":[],"__search_hit__":{"rank":1}}
+    ]);
+    for permissions in [false, true] {
+        let ctx = Context {
+            node_id: "read".into(),
+            run_id: "fixture".into(),
+            run_input: "{}".into(),
+            config: configured(json!({
+                "operation":"search","query":"title:invoice","fullPermissions":permissions
+            }))
+            .to_string(),
+            inputs: vec![PortItems {
+                port: "main".into(),
+                items: json!([{"id":11},{"id":12},{"id":13}]).to_string(),
+            }],
+            resumed: false,
+        };
+        let mut calls = 0;
+        let result = execute_with(&ctx, |req| {
+            calls += 1;
+            assert_eq!(req.method, "GET");
+            assert_eq!(req.url.ends_with("&full_perms=true"), permissions);
+            Ok(HttpResponse {
+                status: 200,
+                headers: vec![("x-trace".into(), "transport".into())],
+                body: include_bytes!("../fixtures/search.json").to_vec(),
+            })
+        })
+        .unwrap();
+        assert_eq!(calls, 1);
+        let NodeResult::Output(ports) = result else {
+            panic!("expected output")
+        };
+        assert_eq!(ports.len(), 1);
+        assert_eq!(ports[0].port, "main");
+        let items: Value = serde_json::from_str(&ports[0].items).unwrap();
+        assert_eq!(items, expected);
+    }
+}
+
+#[test]
 fn full_permissions_works_with_and_without_existing_parameters() {
     for (mut config, expected) in [
         (
@@ -64,7 +108,7 @@ fn default_list_flattens_one_page_in_order() {
 }
 
 #[test]
-fn search_encodes_the_whole_query_and_keeps_hit_metadata() {
+fn search_encodes_the_whole_query_and_allows_an_empty_page() {
     let (req, shape) = request(&configured(json!({
         "operation":"search","page":2,"pageSize":5,"query":"title:Öl & gas+#","documentId":0
     })))
@@ -73,15 +117,8 @@ fn search_encodes_the_whole_query_and_keeps_hit_metadata() {
         req.url,
         "https://paperless.example.com/api/documents/?page=2&page_size=5&query=title%3A%C3%96l%20%26%20gas%2B%23"
     );
-    let result = documents(
-        shape,
-        200,
-        br#"{"results":[{"id":1,"__search_hit__":{"rank":0}}]}"#,
-    )
-    .unwrap();
-    assert_eq!(result[0]["__search_hit__"]["rank"], 0);
     assert_eq!(
-        documents(Shape::Page, 200, br#"{"results":[]}"#).unwrap(),
+        documents(shape, 200, br#"{"results":[]}"#).unwrap(),
         json!([])
     );
 }
@@ -94,8 +131,13 @@ fn get_ignores_hidden_pagination_and_returns_one_item() {
     .unwrap();
     assert_eq!(req.url, "https://paperless.example.com/api/documents/42/");
     assert_eq!(
-        documents(shape, 200, br#"{"id":42,"title":"Test"}"#).unwrap(),
-        json!([{"id":42,"title":"Test"}])
+        documents(
+            shape,
+            200,
+            br#"{"id":42,"tags":[1,2],"content":"OCR text"}"#
+        )
+        .unwrap(),
+        json!([{"id":42,"tags":[1,2],"content":"OCR text"}])
     );
 }
 
@@ -103,7 +145,11 @@ fn get_ignores_hidden_pagination_and_returns_one_item() {
 fn invalid_config_never_produces_a_request() {
     for config in [
         json!({"page":0}),
+        json!({"pageSize":0}),
         json!({"pageSize":1.5}),
+        json!({"operation":"search","query":"ok","pageSize":-1}),
+        json!({"operation":"search","query":"ok","pageSize":"25"}),
+        json!({"pageSize":4294967296_u64}),
         json!({"operation":"get"}),
         json!({"operation":"search","query":" "}),
         json!({"operation":"delete"}),
@@ -123,14 +169,31 @@ fn invalid_config_never_produces_a_request() {
 }
 
 #[test]
-fn malformed_results_and_http_errors_are_not_documents() {
-    for body in ["<html>", "{}", r#"{"results":[null]}"#, r#"{"results":{}}"#] {
+fn malformed_results_and_missing_ids_fail_the_whole_response() {
+    for body in [
+        "<html>",
+        "{}",
+        r#"{"results":[null]}"#,
+        r#"{"results":{}}"#,
+        r#"{"results":[{"id":42},{"title":"missing ID"}]}"#,
+    ] {
         assert!(documents(Shape::Page, 200, body.as_bytes()).is_err());
     }
-    let Err(NodeError::Execution(message)) = documents(Shape::Single, 403, b"private details")
-    else {
-        panic!()
-    };
-    assert!(message.contains("403"));
-    assert!(!message.contains("private"));
+    assert!(documents(Shape::Single, 200, br#"{"title":"missing ID"}"#).is_err());
+}
+
+#[test]
+fn http_errors_report_status_without_private_details() {
+    for (status, reason) in [
+        (401, "authentication failed"),
+        (403, "access denied"),
+        (429, "rate limit exceeded"),
+    ] {
+        let Err(NodeError::Execution(message)) =
+            documents(Shape::Single, status, b"private details")
+        else {
+            panic!("expected execution error")
+        };
+        assert_eq!(message, format!("Paperless-ngx {reason} (HTTP {status})"));
+    }
 }
