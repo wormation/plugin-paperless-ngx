@@ -12,4 +12,4 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: wormation/plugin-release-action@47d41b67f60903603389be6436890301449be51e # header prefix support
+      - uses: wormation/plugin-release-action@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
